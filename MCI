@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BERGENFLOW | Your Hydration Journey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#10445d;background:linear-gradient(140deg,#e9fbff,#bceefa,#f8feff);min-height:100vh;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:500px;height:500px;border:1px solid #70cddd55;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);animation:ripple 8s infinite;pointer-events:none}
+body:after{animation-delay:4s}
+@keyframes ripple{from{scale:.3;opacity:.8}to{scale:1.7;opacity:0}}
+main{max-width:850px;margin:auto;padding:22px 16px;position:relative}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{font-weight:900;letter-spacing:4px;color:#087eae;font-size:21px}
+.logo small{display:block;font-size:9px;letter-spacing:2px;margin-top:4px}
+.mci{text-align:right;font-size:10px;letter-spacing:1px;color:#527b8b}
+.hero,.card{background:#ffffffd9;border:1px solid white;border-radius:22px;padding:22px;box-shadow:0 12px 35px #167e9d18;margin-bottom:15px}
+.hero{text-align:center}
+h1{font-size:clamp(30px,7vw,48px);margin:8px 0;color:#075477}
+p{color:#64818e;line-height:1.5}
+.mascot{font-size:85px;animation:bob 2.5s infinite;filter:drop-shadow(0 10px 12px #148bb344)}
+@keyframes bob{50%{transform:translateY(-10px) rotate(5deg)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card h2{font-size:17px;margin-top:0}
+.big{font-size:32px;font-weight:900;color:#0785b4}
+.bar{height:12px;background:#d9f1f6;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#61d7ed,#087eae);transition:.4s}
+button,select{font:inherit;border-radius:12px;padding:12px;border:0}
+button{background:#087eae;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button.secondary{background:#e5f7fb;color:#075477}
+select{border:1px solid #b9e1eb;background:white;color:#075477}
+.bottle{height:145px;width:65px;border:3px solid #69bdd0;border-radius:12px 12px 18px 18px;margin:15px auto;position:relative;overflow:hidden;background:#fff9}
+.water{position:absolute;bottom:0;width:100%;height:100%;background:linear-gradient(#8ceafa,#078bb8);transition:.5s}
+.water:before{content:"";position:absolute;top:-5px;width:120%;height:10px;left:-10%;border-radius:50%;background:#c3f8ff}
+.note{font-size:11px}
+footer{text-align:center;font-size:11px;color:#638493;margin:25px 0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">BERGENFLOW<small>SCAN · SIP · COMPLETE</small></div>
+<div class="mci">A BRAND BY<br>MEDITERRANEAN CASCADE INTERNATIONAL</div>
+</header>
+<section class="hero">
+<div class="mascot" id="mascot">💧</div>
+<div style="letter-spacing:3px;color:#0785b4;font-size:11px;font-weight:bold">YOUR DAILY WATER JOURNEY</div>
+<h1>Make Every Sip Count</h1>
+<p>Welcome to your BERGENFLOW hydration journey. Every sip is a little step forward!</p>
+<button onclick="document.getElementById('tracker').scrollIntoView({behavior:'smooth'})">START MY JOURNEY</button>
+</section>
+<div class="grid" id="tracker">
+<section class="card">
+<h2>Today's Total Intake</h2>
+<div class="big" id="today">0 ml</div>
+<div class="bar"><span id="progress"></span></div>
+<div class="note" id="percent">0% of demo goal</div>
+<p class="note">All-time recorded intake: <b id="alltime">0 ml</b></p>
+<button class="secondary" onclick="sip(50)">+50 ml</button>
+<button class="secondary" onclick="sip(100)">+100 ml</button>
+<button class="secondary" onclick="sip(150)">+150 ml</button>
+</section>
+<section class="card">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<h2>Your Bottle</h2>
+<select id="size" onchange="resetBottle()">
+<option value="500">500 ml</option>
+<option value="1000">1 litre</option>
+</select>
+</div>
+<div class="bottle"><div class="water" id="water"></div></div>
+<div style="text-align:center"><b id="remaining">500 ml remaining</b></div>
+<p id="message" class="note">Flow is ready! Record your first sip.</p>
+<button onclick="finish()">FINISH BOTTLE</button>
+<button class="secondary" onclick="resetBottle()">NEW BOTTLE</button>
+</section>
+<section class="card">
+<h2>Your Journey</h2>
+<div class="big" id="bottles">0</div>
+<div class="note">Bottles completed</div>
+<p>Purchase points: <b>Demo only</b></p>
+</section>
+<section class="card">
+<h2>Recent Activity</h2>
+<div id="history" class="note">Your activity will appear here.</div>
+</section>
+</div>
+<footer>BERGENFLOW · MEDITERRANEAN CASCADE INTERNATIONAL<br>Demo version · Intake is customer-reported, not independently verified.</footer>
+</main>
+<script>
+let today=0,all=0,inside=0,completed=0,history=[];
+const el=id=>document.getElementById(id);
+function render(){
+let cap=+el('size').value;
+el('today').textContent=today+' ml';
+el('alltime').textContent=all+' ml';
+el('progress').style.width=Math.min(100,today/20)+'%';
+el('percent').textContent=Math.min(100,Math.round(today/20))+'% of 2,000 ml demo goal';
+el('water').style.height=(100-inside/cap*100)+'%';
+el('remaining').textContent=(cap-inside)+' ml remaining';
+el('bottles').textContent=completed;
+el('history').innerHTML=history.length?history.slice(0,6).map(x=>'• '+x).join('<br>'):'Your activity will appear here.';
+}
+function sip(n){
+let cap=+el('size').value,amount=Math.min(n,cap-inside);
+if(!amount){el('message').textContent='Bottle empty! Start a new bottle.';return}
+inside+=amount;today+=amount;all+=amount;
+history.unshift('Recorded '+amount+' ml');
+el('message').textContent=inside===cap?'Bottle complete! Flow is celebrating!':'Lovely sip! Keep enjoying your journey.';
+el('mascot').textContent=inside===cap?'🎉':'💧';
+render();
+}
+function finish(){
+let cap=+el('size').value,left=cap-inside;
+if(left>0){inside=cap;today+=left;all+=left;history.unshift('Bottle marked finished; remaining '+left+' ml recorded as intake.')}
+completed++;el('mascot').textContent='🥳';el('message').textContent='Journey complete! Well done!';
+render();
+}
+function resetBottle(){inside=0;el('mascot').textContent='💧';el('message').textContent='A fresh bottle journey is ready.';render()}
+render();
+</script>
+</body>
+</html>
